@@ -1,0 +1,18 @@
+name = "mdpsa-academy-portal"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "./dist"
+
+# Cloudflare D1 Database Binding
+[[d1_databases]]
+binding = "DB"
+database_name = "mdpsa-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Cloudflare R2 Storage Binding
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "mdpsa-assets"
+
+[vars]
+APP_URL = "https://mdpsa.pages.dev"

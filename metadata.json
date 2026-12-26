@@ -1,0 +1,6 @@
+{
+  "name": "Miami-Dade Public Safety Academy (MDPSA)",
+  "description": "Roleplay public safety training, certification management, examination, and credential verification portal for Miami-Dade County departments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
