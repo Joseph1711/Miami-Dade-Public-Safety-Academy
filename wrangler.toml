@@ -6,7 +6,7 @@ pages_build_output_dir = "./dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "mdpsa-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "64d84aa0-7891-4f2c-88a5-180a0f932b46"
 migrations_dir = "migrations"
 
 # Cloudflare R2 Storage Binding
