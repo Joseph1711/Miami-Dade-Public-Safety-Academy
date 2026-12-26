@@ -93,16 +93,21 @@ export interface SessionPayload {
   exp: number;
 }
 
-const EPHEMERAL_FALLBACK_KEY = (() => {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  return toHex(bytes);
-})();
+let ephemeralFallbackKey: string | null = null;
 
-async function importHmacKey(secret: string): Promise<CryptoKey> {
+function getFallbackSecret(): string {
+  if (!ephemeralFallbackKey) {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    ephemeralFallbackKey = toHex(bytes);
+  }
+  return ephemeralFallbackKey;
+}
+
+async function importHmacKey(secret?: string): Promise<CryptoKey> {
   return crypto.subtle.importKey(
     'raw',
-    new TextEncoder().encode(secret || EPHEMERAL_FALLBACK_KEY),
+    new TextEncoder().encode(secret || getFallbackSecret()),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign', 'verify']
@@ -113,7 +118,7 @@ export async function signSessionToken(payload: SessionPayload, secret?: string)
   const header = toBase64Url(new TextEncoder().encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
   const body = toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
   const data = `${header}.${body}`;
-  const key = await importHmacKey(secret || EPHEMERAL_FALLBACK_KEY);
+  const key = await importHmacKey(secret);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data));
   return `${data}.${toBase64Url(new Uint8Array(sig))}`;
 }
@@ -124,7 +129,7 @@ export async function verifySessionToken(token: string, secret?: string): Promis
   try {
     const data = `${parts[0]}.${parts[1]}`;
     const sig = fromBase64Url(parts[2]);
-    const key = await importHmacKey(secret || EPHEMERAL_FALLBACK_KEY);
+    const key = await importHmacKey(secret);
     const ok = await crypto.subtle.verify('HMAC', key, sig as BufferSource, new TextEncoder().encode(data));
     if (!ok) return null;
     const payload = JSON.parse(new TextDecoder().decode(fromBase64Url(parts[1]))) as SessionPayload;
